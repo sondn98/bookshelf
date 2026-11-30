@@ -224,7 +224,7 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   known gaps (e.g. R2 upload and real CI runs pending approval). *Verify:*
   every FR-1…FR-35 row has ≥ 1 passing test, or is listed as a gap with a
   reason. *(done; `docs/04-test-report.md`, built from JUnit results: 290/290 pass, all FR-1…35 covered, 8 known gaps listed. While writing it I found the a11y test silently skipped the post page on a fresh stack; fixed, so it now publishes and checks a post.)*
-- [x] **Step 22 – Verify**: full gate — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest tests/unit tests/integration`, plus `uv run pytest tests/e2e` against the compose stack. *(done; ruff, format and mypy clean; 279 unit/integration and 11 e2e pass locally; GitHub CI green on `c1938a7` (checks 0:35, e2e 1:50).)*
+- [x] **Step 22 – Verify**: full gate — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest tests/unit tests/integration`, plus `uv run pytest tests/e2e` against the compose stack. *(done; ruff, format and mypy clean; 279 unit/integration and 11 e2e pass locally; GitHub CI green on `76c63c5` (checks 0:32, e2e 1:40).)*
 
 No step is blocked: every planning question is answered.
 

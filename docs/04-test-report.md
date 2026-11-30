@@ -9,8 +9,8 @@
 - **290 / 290 test cases pass**: 279 unit + integration, 11 end-to-end.
 - **All 35 functional requirements (FR-1 … FR-35) have at least one passing test** (§4).
 - Lint, format check and strict type check are clean, locally and in CI.
-- **GitHub Actions CI is green** on commit `c1938a7` (push and pull request):
-  `checks` 35 s, `e2e` 1 m 50 s, within the 12-minute budget (Q3.6).
+- **GitHub Actions CI is green** on commit `76c63c5`, the head that added this report
+  (push and pull request): `checks` 32 s, `e2e` 1 m 40 s, within the 12-minute budget (Q3.6).
 - Known gaps are listed honestly in §6. The main ones: the off-site R2 upload,
   the Docker Hub publish and real HTTPS haven't run yet, because each needs
   owner credentials or a server.
@@ -28,7 +28,7 @@
 | Workflows | `actionlint` (Docker) | 0 errors |
 | Release build | `docker buildx build --platform linux/amd64,linux/arm64 .` (no push) | success |
 | Fresh clone | clone → `uv sync` → `.env` from `.env.example` → `migrate` → `runserver`; then the full gate in that clone | pages `/`, `/healthz`, `/feed.xml`, `/admin/login/` 200; `/admin/` 302; gate green, 279 passed |
-| CI (GitHub) | run triggered by push / PR of `c1938a7` | `checks` ✅ 0:35 · `e2e` ✅ 1:50 |
+| CI (GitHub) | runs triggered by push / PR of `76c63c5` | `checks` ✅ 0:32 · `e2e` ✅ 1:40 |
 
 E2E ran on port 18080 locally because port 8080 is used by another container
 on the dev machine. CI uses 8080 (the default).

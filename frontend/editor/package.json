@@ -1,0 +1,21 @@
+{
+  "name": "bookshelf-editor",
+  "private": true,
+  "version": "0.1.0",
+  "description": "TipTap editor bundle for the Bookshelf admin (build-time only).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/editor.js --bundle --minify --format=esm --target=es2020 --outfile=../../blog/static/blog/editor/editor.js"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-image": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/starter-kit": "3.35.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -73,7 +73,7 @@ Options:
   **unit test that computes WCAG contrast ratios** from the theme tokens in
   the CSS for both themes.
 - **B — A + `axe-core`** injected into pages during e2e only (a dev-only JS
-  file, MIT), which fails on serious accessibility violations on the main
+  file, MPL-2.0 — corrected from "MIT" during Phase 4), which fails on serious accessibility violations on the main
   pages in both themes. Tradeoff: catches missing labels, landmarks and
   contrast in the rendered page rather than only in tokens. One more dev
   dependency.
@@ -248,7 +248,7 @@ alt text with a "decorative" option, and Preview in a new tab (Q3.7).
 │   ├── integration/            # Django test client + DB
 │   ├── e2e/                    # Playwright against compose stack
 │   │   ├── conftest.py
-│   │   └── vendor/axe.min.js   # axe-core 4.14.1 (MIT), test-only
+│   │   └── vendor/axe.min.js   # axe-core 4.14.1 (MPL-2.0, unmodified + license file), test-only
 │   └── fixtures/               # sample .md, small JPEG/PNG built in conftest
 ├── deploy/
 │   ├── docker-compose.yml      # app, caddy, backup

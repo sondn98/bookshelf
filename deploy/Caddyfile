@@ -1,0 +1,26 @@
+# Site address comes from BOOKSHELF_SITE_ADDRESS (e.g. blog.example.com → automatic HTTPS).
+{$BOOKSHELF_SITE_ADDRESS} {
+	encode zstd gzip
+	request_body {
+		max_size 60MB
+	}
+
+	handle /media/* {
+		root * /srv
+		@valid path_regexp ^/media/[0-9a-f]{32}\.(jpg|png)$
+		handle @valid {
+			header Cache-Control "public, max-age=31536000, immutable"
+			header X-Content-Type-Options nosniff
+			header Content-Security-Policy "default-src 'none'; sandbox"
+			file_server
+		}
+		respond 404
+	}
+
+	handle {
+		reverse_proxy app:8000 {
+			header_up X-Forwarded-For {remote_host}
+			header_down -Server
+		}
+	}
+}

@@ -1,0 +1,19 @@
+# E2E/CI override: locally built image, plain HTTP on 127.0.0.1:${E2E_HTTP_PORT:-8080}, test-only credentials,
+# local-only backups. Usage (from deploy/):
+#   docker compose --env-file .env.e2e -f docker-compose.yml -f compose.e2e.yml up -d --build
+services:
+  app:
+    image: bookshelf:e2e
+    build:
+      context: ..
+    env_file: !override [.env.e2e]
+  caddy:
+    environment:
+      BOOKSHELF_SITE_ADDRESS: ":80"
+    ports: !override
+      - "127.0.0.1:${E2E_HTTP_PORT:-8080}:80"
+  backup:
+    env_file: !override [.env.e2e]
+    environment:
+      SKIP_REMOTE: "1"
+      BACKUP_SCHEDULE: "0 0 1 1 *"

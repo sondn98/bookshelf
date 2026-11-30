@@ -7,7 +7,7 @@ import re
 from django.utils.text import slugify
 
 MAX_SLUG_LENGTH = 80
-SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
+SLUG_PATTERN = r"^[a-z0-9]+(-[a-z0-9]+)*$"  # plain group: also valid for the sqlite3 CLI regexp
 SLUG_RE = re.compile(SLUG_PATTERN)
 
 # Characters NFKD can't decompose to ASCII; Django's slugify would drop them.

@@ -6,6 +6,7 @@ use bypass_csp=True. That only affects the test browser.
 
 from __future__ import annotations
 
+import uuid
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -57,8 +58,23 @@ def test_post_and_admin_pages_accessible(axe_page: Page, theme: str) -> None:
     for path in ADMIN_PAGES:
         axe_page.goto(path)
         assert _violations(axe_page) == [], path
-    axe_page.goto("/")
-    first = axe_page.locator(".post-item h2 a").first
-    if first.count():
-        first.click()
-        assert _violations(axe_page) == [], axe_page.url
+    # A published post with a table and a code block, so the post page is always checked.
+    axe_page.goto("/admin/posts/new/")
+    axe_page.get_by_label("Title").fill(f"A11y {theme} {uuid.uuid4().hex[:6]}")
+    axe_page.get_by_label("Summary").fill("Accessibility check")
+    axe_page.locator(".ProseMirror").click()
+    axe_page.keyboard.type("Paragraph with a ")
+    axe_page.get_by_label("Table", exact=True).select_option("insert")
+    axe_page.keyboard.type("Header")
+    axe_page.get_by_label("Code block language").select_option("python")
+    axe_page.locator(".ProseMirror > p").last.click()
+    axe_page.get_by_role("button", name="Code block").click()
+    axe_page.keyboard.type("def f():\n    return 1")
+    axe_page.get_by_role("button", name="Save & publish").click()
+    axe_page.get_by_text("Post published.").wait_for()
+    preview = axe_page.get_by_role("link", name="Preview ↗").get_attribute("href")
+    assert preview
+    axe_page.goto(preview)
+    assert axe_page.locator(".post-body table").count() == 1
+    assert axe_page.locator(".post-body pre.code").count() == 1
+    assert _violations(axe_page) == [], axe_page.url

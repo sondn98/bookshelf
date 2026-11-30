@@ -44,8 +44,10 @@ services:
         condition: service_healthy
     # Mounted under /source (absent from the backup image) so this container can
     # never seed the shared volumes with its own files or ownership.
+    # data is read-write because reading a WAL-mode SQLite DB needs its -shm file;
+    # backup.sh only reads it, as uid 10001 (LLD CR-1).
     volumes:
-      - data:/source/data:ro
+      - data:/source/data
       - media:/source/media:ro
       - backups:/backups
     restart: unless-stopped

@@ -9,7 +9,7 @@ hand by the owner; nothing in CI touches the server.
 |---|---|---|
 | `app` | Django + Gunicorn on :8000 (internal only) | `data` (SQLite), `media` (images) |
 | `caddy` | HTTPS (Let's Encrypt), reverse proxy, serves `/media/` read-only | `caddy_data`, `caddy_config`, `media:ro` |
-| `backup` | nightly `backup.sh`: SQLite snapshot + media → restic (local + R2), 14 daily kept | `data:ro`, `media:ro` (under `/source`), `backups` |
+| `backup` | nightly `backup.sh`: SQLite snapshot + media → restic (local + R2), 14 daily kept | `data` (read-write, used read-only; see LLD CR-1), `media:ro` (under `/source`), `backups` |
 
 ## 1. First install
 

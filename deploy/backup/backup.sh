@@ -10,7 +10,10 @@ SNAP=/tmp/snap
 rm -rf "$SNAP" && mkdir -p "$SNAP"
 
 log "snapshotting database"
-sqlite3 /source/data/db.sqlite3 ".backup '$SNAP/db.sqlite3'"
+# Run as the app's user (uid 10001) so any -shm/-wal file SQLite creates stays
+# usable by the app; the online-backup API only reads the live database.
+chown app "$SNAP"
+su -s /bin/sh app -c "sqlite3 /source/data/db.sqlite3 \".backup '$SNAP/db.sqlite3'\""
 sqlite3 "$SNAP/db.sqlite3" "PRAGMA integrity_check;" | grep -qx ok
 
 backup_to() {

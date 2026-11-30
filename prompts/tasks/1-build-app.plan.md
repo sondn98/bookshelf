@@ -195,7 +195,7 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   non-root, healthcheck), `.dockerignore`, `gunicorn.conf.py`. *Serves:*
   NFR-7/10, FR-33. *Verify:* `docker build .` succeeds;
   `docker run` with test env → `/healthz` 200; image runs as uid 10001. *(done; image builds, reports healthy standalone, runs as uid 10001, serves hashed static files, logs JSON. Gunicorn 27's control socket is disabled because it tried to write to read-only `$HOME`.)*
-- [ ] **Step 17 – Runtime kit & e2e**: `deploy/docker-compose.yml`,
+- [x] **Step 17 – Runtime kit & e2e**: `deploy/docker-compose.yml`,
   `compose.e2e.yml`, `Caddyfile`, `deploy/.env.example`,
   `deploy/backup/{Dockerfile,backup.sh,restore.sh}`, `deploy/RUNBOOK.md`;
   `tests/e2e/{conftest.py,test_guest.py,test_admin.py,test_a11y.py,
@@ -213,7 +213,7 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   tags). *Serves:* Phase 6 CD (publish only). *Verify:* actionlint +
   `docker buildx build --platform linux/amd64,linux/arm64 .` locally
   (no push). A real run on the first `v*` tag needs your approval and your
-  `DOCKERHUB_*` secrets. *(done; actionlint is clean, and a local `docker buildx build --platform linux/amd64,linux/arm64` succeeds with nothing pushed. A real run needs your approval plus the `DOCKERHUB_*` secrets and a `v*` tag.)*
+  `DOCKERHUB_*` secrets. *(done; actionlint is clean, and a local `docker buildx build --platform linux/amd64,linux/arm64` succeeds with nothing pushed. A real run needs your approval plus the `DOCKERHUB_*` secrets and a `v*` tag.)* *(done; 11/11 e2e pass against the compose stack. Changes found along the way: **CR-1** (owner-approved) gives the backup container a read-write data mount and runs `sqlite3` as uid 10001, because WAL needs `-shm`; the backup container mounts under `/source` and starts after `app`, so it can't seed volume ownership; the slug CHECK regex dropped `(?:…)` (migration 0004) because the sqlite3 CLI's regexp can't parse it and `integrity_check` evaluates CHECKs; Caddy strips `Server`; the e2e port is configurable (`E2E_HTTP_PORT`). axe runs with `bypass_csp` in the test browser only.)*
 - [ ] **Step 20 – Docs**: `README.md` (what it is, local setup, config,
   admin credentials, tests, building/publishing, deploying via the runbook,
   backup/restore); ensure `deploy/RUNBOOK.md` is complete. *Verify:*

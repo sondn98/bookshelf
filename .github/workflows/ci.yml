@@ -4,6 +4,7 @@ name: CI
 
 on:
   push:
+    branches: ["**"]  # tags run CI once, via release.yml (workflow_call)
   pull_request:
   workflow_call:
 

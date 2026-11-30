@@ -938,9 +938,9 @@ safe.
 - **Compose services**:
   - `app`: image `${BOOKSHELF_IMAGE}`, `env_file .env`, volumes `data:/data` and `media:/media`, `restart: unless-stopped`, health check.
   - `caddy`: `caddy:2.11`, ports 80/443, `Caddyfile`, `caddy_data` volume, `media:/srv/media:ro`, depends on a healthy `app`.
-  - `backup`: built from `deploy/backup/`, `data:/data:ro`, `media:/media:ro`, a local `backups:/backups` volume, busybox `crond` on `BACKUP_SCHEDULE`.
+  - `backup`: built from `deploy/backup/`, `data:/source/data` (**read-write**, see CR-1), `media:/source/media:ro`, a local `backups:/backups` volume, busybox `crond` on `BACKUP_SCHEDULE`. Mounted under `/source` (a path absent from the backup image) so this container can never seed the shared volumes with its own files or ownership. It starts after `app` is healthy.
 - **`backup.sh`** runs these steps, logging each one and exiting non-zero on any failure:
-  1. `sqlite3 /data/db.sqlite3 ".backup /tmp/snap/db.sqlite3"` (online backup API).
+  1. As uid 10001 (`su app`): `sqlite3 /source/data/db.sqlite3 ".backup /tmp/snap/db.sqlite3"` (online backup API), then `PRAGMA integrity_check` on the copy.
   2. `restic backup /tmp/snap /media` to `/backups/restic` (local) and to `$RESTIC_R2_REPOSITORY`.
   3. `restic forget --keep-daily 14 --prune` on both.
 - **`restore.sh`** restores a snapshot ID (default `latest`) into the volumes while the app is stopped.
@@ -955,6 +955,23 @@ says to run `backup.sh` by hand before every upgrade).
 None are in the repo. `.env.example` files hold placeholders only.
 
 ---
+
+## 13a. Change log (Phase 4)
+
+**CR-1, approved by the owner 2026-11-30 ("follow your recommendations").**
+*Problem:* the e2e backup test failed with `unable to open database file`.
+A WAL-mode SQLite database can't be read through a read-only mount,
+because the reader must create the `-shm` file next to it.
+*Change:* the backup container mounts `data` read-write and runs `sqlite3`
+as uid 10001 (the app's user), so any `-shm`/`-wal` it creates stay usable
+by the app. Media stays read-only. *Rejected:* an app-side scheduled
+snapshot (adds a scheduler to the app), and dropping WAL (reverses ADR-7).
+*Accepted risk:* the backup container could in principle write the DB;
+its script only reads through the SQLite backup API.
+
+**CI triggers (owner-approved, same date).** `ci.yml` runs on branch
+pushes and pull requests only. A `v*` tag runs CI once, through
+`release.yml` (`workflow_call`).
 
 ## 14. Q&A log
 

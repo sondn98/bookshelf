@@ -1,0 +1,26 @@
+{% extends "blog/admin/base.html" %}
+{% block admin_title %}Sections{% endblock %}
+{% block content %}
+<h1>Sections</h1>
+<p><a class="button" href="{% url 'admin_section_new' %}">New section</a></p>
+<table class="admin-table">
+  <thead><tr><th scope="col">Name</th><th scope="col">Slug</th><th scope="col">Posts</th><th scope="col">Order</th><th scope="col">Actions</th></tr></thead>
+  <tbody>
+  {% for section in sections %}
+    <tr>
+      <td>{{ section.name }}{% if section.is_system %} <span class="muted">(built-in)</span>{% endif %}</td>
+      <td>{{ section.slug }}</td>
+      <td>{{ section.post_count }}</td>
+      <td>
+        <form class="inline-form" method="post" action="{% url 'admin_section_move' section.id %}">{% csrf_token %}<input type="hidden" name="direction" value="up"><button type="submit" class="button--secondary" aria-label="Move {{ section.name }} up"{% if forloop.first %} disabled{% endif %}>↑</button></form>
+        <form class="inline-form" method="post" action="{% url 'admin_section_move' section.id %}">{% csrf_token %}<input type="hidden" name="direction" value="down"><button type="submit" class="button--secondary" aria-label="Move {{ section.name }} down"{% if forloop.last %} disabled{% endif %}>↓</button></form>
+      </td>
+      <td>
+        <a href="{% url 'admin_section_edit' section.id %}">Edit</a>
+        {% if not section.is_system %} · <a href="{% url 'admin_section_delete' section.id %}">Delete</a>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

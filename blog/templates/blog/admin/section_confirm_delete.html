@@ -1,0 +1,10 @@
+{% extends "blog/admin/base.html" %}
+{% block admin_title %}Delete section{% endblock %}
+{% block content %}
+<h1>Delete section “{{ section.name }}”?</h1>
+<p>{{ count }} post{{ count|pluralize }} will be moved to Uncategorized. Their URLs don't change.</p>
+<form method="post">{% csrf_token %}
+  <div class="actions"><button type="submit" class="button--danger">Delete section</button>
+  <a class="button button--secondary" href="{% url 'admin_section_list' %}">Cancel</a></div>
+</form>
+{% endblock %}

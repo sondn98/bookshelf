@@ -1,0 +1,18 @@
+{% extends "blog/base.html" %}
+{% block title %}{% if query %}Search: {{ query }}{% else %}Search{% endif %} · {{ site_title }}{% endblock %}
+{% block content %}
+<h1>Search</h1>
+<form class="search-form" method="get" action="{% url 'search' %}" role="search">
+  <label class="visually-hidden" for="q">Search posts</label>
+  <input type="search" id="q" name="q" value="{{ query }}" maxlength="100">
+  <button type="submit">Search</button>
+</form>
+{% if query %}
+  {% if posts %}
+    {% include "blog/_post_list.html" %}
+    {% include "blog/_pagination.html" %}
+  {% else %}
+    <p>No results.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

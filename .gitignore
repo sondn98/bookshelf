@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Bookshelf
+var/
+staticfiles/
+frontend/editor/node_modules/
+blog/static/blog/editor/
+deploy/.env

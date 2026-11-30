@@ -1,0 +1,58 @@
+{% extends "blog/admin/base.html" %}
+{% load static %}
+{% block admin_title %}{% if post %}Edit post{% else %}New post{% endif %}{% endblock %}
+{% block head %}<meta name="csrf-token" content="{{ csrf_token }}">{% endblock %}
+{% block content %}
+<h1>{% if post %}Edit post{% else %}New post{% endif %}</h1>
+{% if post %}<p class="muted">Status: <strong>{{ post.get_status_display }}</strong>{% if post.published_at %} · published {{ post.published_at|date:"j M Y" }}{% endif %}</p>{% endif %}
+{% if form.non_field_errors %}<ul class="errorlist" role="alert">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<noscript><p class="banner">The editor needs JavaScript. Without it you can edit the raw HTML below.</p></noscript>
+<form method="post" enctype="multipart/form-data" id="post-form" data-upload-url="{% url 'admin_media_upload' %}">
+  {% csrf_token %}
+  {% include "blog/admin/_field.html" with field=form.title %}
+  {% include "blog/admin/_field.html" with field=form.slug %}
+  {% include "blog/admin/_field.html" with field=form.section %}
+  {% include "blog/admin/_field.html" with field=form.tags %}
+  {% include "blog/admin/_field.html" with field=form.summary %}
+  {% if post.cover %}<p><img src="{{ post.cover.url }}" alt="Current cover image" width="160"></p>{% endif %}
+  {% include "blog/admin/_field.html" with field=form.cover %}
+  {% if post.cover %}<label class="checkbox">{{ form.remove_cover }} Remove cover image</label>{% endif %}
+  <label for="id_body">Body</label>
+  <div id="editor" class="editor" hidden>
+    <div class="editor-toolbar" role="toolbar" aria-label="Formatting"></div>
+    <div class="editor-area"></div>
+  </div>
+  {{ form.body }}
+  {% if form.body.errors %}<ul class="errorlist">{% for e in form.body.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <div class="actions">
+    {% if post %}
+      <button type="submit" name="action" value="save">Save</button>
+      <a class="button button--secondary" href="{{ post.get_absolute_url }}" target="_blank" rel="noopener">Preview ↗</a>
+    {% else %}
+      <button type="submit" name="action" value="draft">Save draft</button>
+      <button type="submit" name="action" value="publish" class="button--secondary">Save &amp; publish</button>
+    {% endif %}
+  </div>
+</form>
+{% if post %}
+<div class="actions">
+  {% if post.is_published %}
+  <form class="inline-form" method="post" action="{% url 'admin_post_unpublish' post.id %}">{% csrf_token %}<button type="submit" class="button--secondary">Unpublish</button></form>
+  {% else %}
+  <form class="inline-form" method="post" action="{% url 'admin_post_publish' post.id %}">{% csrf_token %}<button type="submit">Publish</button></form>
+  {% endif %}
+  <a class="button button--danger" href="{% url 'admin_post_delete' post.id %}">Delete</a>
+</div>
+{% endif %}
+<dialog id="alt-dialog" aria-labelledby="alt-dialog-title">
+  <form method="dialog">
+    <h2 id="alt-dialog-title">Describe the image</h2>
+    <label for="alt-text">Alternative text</label>
+    <input type="text" id="alt-text" maxlength="300">
+    <label class="checkbox"><input type="checkbox" id="alt-decorative"> Decorative image (no description)</label>
+    <p class="errorlist" id="alt-error" hidden>Enter a description or tick “Decorative image”.</p>
+    <div class="actions"><button type="submit" value="ok">Insert</button><button type="submit" value="cancel" class="button--secondary">Cancel</button></div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'blog/editor/editor.js' %}"></script>{% endblock %}

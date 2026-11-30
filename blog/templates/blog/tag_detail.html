@@ -1,0 +1,8 @@
+{% extends "blog/base.html" %}
+{% block title %}#{{ tag.name }} · {{ site_title }}{% endblock %}
+{% block description %}Posts tagged {{ tag.name }}{% endblock %}
+{% block content %}
+<h1>#{{ tag.name }}</h1>
+{% include "blog/_post_list.html" %}
+{% include "blog/_pagination.html" %}
+{% endblock %}

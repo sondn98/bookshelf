@@ -1,0 +1,13 @@
+{% extends "blog/admin/base.html" %}
+{% block admin_title %}Import{% endblock %}
+{% block content %}
+<h1>Import a Markdown post</h1>
+<p>Upload a <code>.md</code> file, or a <code>.zip</code> with one <code>.md</code> file and the JPEG/PNG images it references by relative path.
+Optional YAML front matter: <code>title</code>, <code>slug</code>, <code>section</code>, <code>summary</code>, <code>tags</code>, <code>date</code>, <code>status</code> (draft/published), <code>cover</code>.</p>
+{% if error %}<p class="errorlist" role="alert">{{ error }}</p>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  <label for="id_file">File</label>
+  <input type="file" id="id_file" name="file" accept=".md,.zip" required>
+  <div class="actions"><button type="submit">Import</button></div>
+</form>
+{% endblock %}

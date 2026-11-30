@@ -191,10 +191,10 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   review of all logging calls for redaction. *Serves:* NFR-2/3/4/9.
   *Verify:* `tests/integration/test_security_headers.py`,
   `tests/unit/test_templates.py`; full gate. *(done; includes the no-inline-script/style/handler test)* *(done; the bundle is built with Node 26 in Docker (`npm ci && npm run build`, 446 KB) and the lockfile was generated in a container, since there's no Node on the host. Real editor output is captured in `tests/fixtures/editor/tiptap-all-elements.{html,expected}` and every supported element survives sanitizing (R-1). Two bugs found by e2e and fixed: toolbar labels now equal their accessible names (axe label-in-name), and toolbar mousedown no longer steals editor focus. TipTap's `style`/`colgroup` on tables is stripped server-side as designed; in the editor the CSP blocks those inline column widths, which is cosmetic only.)*
-- [ ] **Step 16 – Container image**: `Dockerfile` (editor + runtime stages,
+- [x] **Step 16 – Container image**: `Dockerfile` (editor + runtime stages,
   non-root, healthcheck), `.dockerignore`, `gunicorn.conf.py`. *Serves:*
   NFR-7/10, FR-33. *Verify:* `docker build .` succeeds;
-  `docker run` with test env → `/healthz` 200; image runs as uid 10001.
+  `docker run` with test env → `/healthz` 200; image runs as uid 10001. *(done; image builds, reports healthy standalone, runs as uid 10001, serves hashed static files, logs JSON. Gunicorn 27's control socket is disabled because it tried to write to read-only `$HOME`.)*
 - [ ] **Step 17 – Runtime kit & e2e**: `deploy/docker-compose.yml`,
   `compose.e2e.yml`, `Caddyfile`, `deploy/.env.example`,
   `deploy/backup/{Dockerfile,backup.sh,restore.sh}`, `deploy/RUNBOOK.md`;

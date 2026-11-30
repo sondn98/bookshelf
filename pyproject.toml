@@ -42,7 +42,7 @@ ignore = ["RUF001", "RUF002", "RUF003", "S101", "S311", "DJ001", "DJ008", "PT011
 strict = true
 python_version = "3.13"
 plugins = ["mypy_django_plugin.main"]
-files = ["bookshelf", "blog", "tests", "manage.py"]
+files = ["bookshelf", "blog", "tests", "manage.py", "gunicorn.conf.py"]
 exclude = ["blog/migrations/"]
 
 [[tool.mypy.overrides]]

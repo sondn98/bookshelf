@@ -1,0 +1,10 @@
+{% extends "blog/admin/base.html" %}
+{% block admin_title %}Delete post{% endblock %}
+{% block content %}
+<h1>Delete “{{ post.title }}”?</h1>
+<p>This permanently removes the post and the images only it uses. This cannot be undone.</p>
+<form method="post">{% csrf_token %}
+  <div class="actions"><button type="submit" class="button--danger">Delete post</button>
+  <a class="button button--secondary" href="{% url 'admin_post_edit' post.id %}">Cancel</a></div>
+</form>
+{% endblock %}

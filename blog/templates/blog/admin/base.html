@@ -1,0 +1,16 @@
+{% extends "blog/base.html" %}
+{% block title %}{% block admin_title %}Admin{% endblock %} · {{ site_title }}{% endblock %}
+{% block wrap_class %} wrap--wide{% endblock %}
+{% block main_wrap_class %} wrap--wide{% endblock %}
+{% block header_nav %}
+<nav class="admin-nav" aria-label="Admin">
+  <ul>
+    <li><a href="{% url 'admin_post_list' %}">Posts</a></li>
+    <li><a href="{% url 'admin_section_list' %}">Sections</a></li>
+    <li><a href="{% url 'admin_import' %}">Import</a></li>
+    <li><a href="{% url 'admin_post_new' %}">New post</a></li>
+    <li><a href="{% url 'home' %}">View site</a></li>
+    <li><form class="inline-form" method="post" action="{% url 'admin_logout' %}">{% csrf_token %}<button type="submit" class="button--secondary">Log out</button></form></li>
+  </ul>
+</nav>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "blog/base.html" %}
+{% block title %}{{ section.name }} · {{ site_title }}{% endblock %}
+{% block description %}{{ section.description|default:site_description }}{% endblock %}
+{% block content %}
+<h1>{{ section.name }}</h1>
+{% if section.description %}<p class="muted">{{ section.description }}</p>{% endif %}
+{% include "blog/_post_list.html" with empty_message="No posts in this section yet." %}
+{% include "blog/_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site_title }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site_description }}{% endblock %}">
+  {% block canonical %}{% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}{% endblock %}
+  {% block meta %}{% endblock %}
+  <link rel="alternate" type="application/atom+xml" title="{{ site_title }}" href="{% url 'feed' %}">
+  <link rel="stylesheet" href="{% static 'blog/css/site.css' %}">
+  <script src="{% static 'blog/js/theme.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap{% block wrap_class %}{% endblock %}">
+      <a class="site-title" href="{% url 'home' %}">{{ site_title }}</a>
+      {% block header_nav %}
+      <nav class="site-nav" aria-label="Sections">
+        <ul>
+          {% for section in nav_sections %}
+          <li><a href="{{ section.get_absolute_url }}"{% if section.slug == current_section_slug %} aria-current="page"{% endif %}>{{ section.name }}</a></li>
+          {% endfor %}
+          <li><a href="{% url 'search' %}">Search</a></li>
+        </ul>
+      </nav>
+      {% endblock %}
+      <button type="button" id="theme-toggle" class="theme-toggle" hidden>Light mode</button>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap{% block main_wrap_class %}{% endblock %}">
+      {% if messages %}
+      <ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap muted"><a href="{% url 'feed' %}">Atom feed</a></div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

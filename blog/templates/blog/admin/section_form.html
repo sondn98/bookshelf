@@ -1,0 +1,12 @@
+{% extends "blog/admin/base.html" %}
+{% block admin_title %}{% if section %}Edit section{% else %}New section{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if section %}Edit section{% else %}New section{% endif %}</h1>
+{% if section.is_system %}<p class="muted">The built-in Uncategorized section can't be renamed; you can edit its description.</p>{% endif %}
+<form method="post">{% csrf_token %}
+  {% include "blog/admin/_field.html" with field=form.name %}
+  {% include "blog/admin/_field.html" with field=form.slug %}
+  {% include "blog/admin/_field.html" with field=form.description %}
+  <div class="actions"><button type="submit">Save</button><a class="button button--secondary" href="{% url 'admin_section_list' %}">Cancel</a></div>
+</form>
+{% endblock %}

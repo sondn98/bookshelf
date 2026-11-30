@@ -1,0 +1,25 @@
+{% extends "blog/base.html" %}
+{% block title %}{{ post.title }} · {{ site_title }}{% endblock %}
+{% block description %}{{ post.summary|default:site_description }}{% endblock %}
+{% block meta %}
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{ post.title }}">
+  <meta property="og:description" content="{{ post.summary|default:site_description }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:site_name" content="{{ site_title }}">
+  {% if post.cover %}<meta property="og:image" content="{{ site_url }}{{ post.cover.url }}">{% endif %}
+  {% if post.published_at %}<meta property="article:published_time" content="{{ post.published_at|date:'c' }}">{% endif %}
+{% endblock %}
+{% block content %}
+<article>
+  {% if not post.is_published %}<p class="banner" role="status">Draft — only you can see this page.</p>{% endif %}
+  <h1>{{ post.title }}</h1>
+  <div class="meta">
+    {% if post.published_at %}<time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"j M Y" }}</time> · {% endif %}
+    <a href="{{ post.section.get_absolute_url }}">{{ post.section.name }}</a>
+    {% for tag in post.tags.all %} · <a href="{{ tag.get_absolute_url }}">#{{ tag.name }}</a>{% endfor %}
+  </div>
+  {% if post.cover %}<img class="cover" src="{{ post.cover.url }}" alt="" width="{{ post.cover.width }}" height="{{ post.cover.height }}">{% endif %}
+  <div class="post-body">{{ post.body_html|safe }}</div>
+</article>
+{% endblock %}

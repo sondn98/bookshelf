@@ -1,0 +1,29 @@
+{% extends "blog/admin/base.html" %}
+{% block admin_title %}Posts{% endblock %}
+{% block content %}
+<h1>Posts</h1>
+<p>
+  Show: <a href="{% url 'admin_post_list' %}"{% if not status %} aria-current="page"{% endif %}>All</a>
+  · <a href="?status=draft"{% if status == 'draft' %} aria-current="page"{% endif %}>Drafts</a>
+  · <a href="?status=published"{% if status == 'published' %} aria-current="page"{% endif %}>Published</a>
+  · <a class="button" href="{% url 'admin_post_new' %}">New post</a>
+</p>
+{% if posts %}
+<table class="admin-table">
+  <thead><tr><th scope="col">Title</th><th scope="col">Status</th><th scope="col">Section</th><th scope="col">Updated</th></tr></thead>
+  <tbody>
+  {% for post in posts %}
+    <tr>
+      <td><a href="{% url 'admin_post_edit' post.id %}">{{ post.title }}</a></td>
+      <td>{{ post.get_status_display }}</td>
+      <td>{{ post.section.name }}</td>
+      <td><time datetime="{{ post.updated_at|date:'c' }}">{{ post.updated_at|date:"j M Y H:i" }}</time></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "blog/_pagination.html" %}
+{% else %}
+<p class="muted">No posts yet.</p>
+{% endif %}
+{% endblock %}

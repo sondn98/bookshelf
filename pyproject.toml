@@ -5,5 +5,55 @@ description = "My digital bookshelf — notes and stories on what I've learned a
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-
+    "django==6.1.3",
+    "gunicorn==27.0.1",
+    "markdown-it-py==4.3.0",
+    "nh3==0.3.8",
+    "pillow==13.0.0",
+    "pygments==2.21.0",
+    "pyyaml==6.0.4",
+    "whitenoise==6.12.0",
 ]
+
+[dependency-groups]
+dev = [
+    "django-stubs==6.1.2",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "pytest-playwright==0.10.0",
+    "ruff==0.17.6",
+    "types-pyyaml==6.0.12.20261122",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+extend-exclude = ["blog/migrations", "frontend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "RUF", "SIM", "C4", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003", "S101", "S311", "DJ001", "DJ008", "PT011", "PT018", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108", "S314", "S603", "S607"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+plugins = ["mypy_django_plugin.main"]
+files = ["bookshelf", "blog", "tests", "manage.py"]
+exclude = ["blog/migrations/"]
+
+[[tool.mypy.overrides]]
+module = ["nh3.*", "pygments.*"]
+ignore_missing_imports = true
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+testpaths = ["tests/unit", "tests/integration"]
+addopts = "-q --strict-markers"
+filterwarnings = ["error::DeprecationWarning:blog.*", "error::DeprecationWarning:bookshelf.*"]

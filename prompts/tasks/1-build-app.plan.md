@@ -109,70 +109,70 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
 > commit (Answer 1). Pinned versions are the ones in LLD/HLD §8, resolved
 > into `uv.lock` / `package-lock.json`.
 
-- [ ] **Step 0 – Branch**: `git switch -c feat/build-app`. The pre-existing
+- [x] **Step 0 – Branch**: `git switch -c feat/build-app`. The pre-existing
   staged deletions of `prompts/tasks/9-litellm-provider*.md` are never
   committed by me: every commit uses an explicit pathspec
-  (`git commit -- <paths>`), so they stay staged and untouched.
-- [ ] **Step 1 – Skeleton & tooling**: `pyproject.toml` (runtime deps:
+  (`git commit -- <paths>`), so they stay staged and untouched. *(done: `feat/build-app`; the 9-litellm deletions stay staged and uncommitted)*
+- [x] **Step 1 – Skeleton & tooling**: `pyproject.toml` (runtime deps:
   django 6.1.3, nh3, markdown-it-py, mdit-py-plugins, pygments, pillow,
   gunicorn, whitenoise, pyyaml; dev deps: ruff, mypy, django-stubs, pytest,
   pytest-django, pytest-playwright; ruff/mypy/pytest config), `uv.lock`,
   `manage.py`, `bookshelf/{__init__,settings,urls,wsgi}.py` (minimal),
   `blog/{__init__,apps}.py`, `tests/conftest.py`, `.env.example`,
   `.gitignore` additions. *Serves:* NFR-10. *Verify:* full gate green with
-  `tests/unit/test_smoke.py::test_django_check` (`manage.py check` passes).
-- [ ] **Step 2 – Config & logging**: `bookshelf/config.py`
+  `tests/unit/test_smoke.py::test_django_check` (`manage.py check` passes). *(done together with steps 2–12, 14, 15 in one commit, because a slow network delayed the first run until all of it was written; see the commit body. Changes from plan: added `tests/settings.py` (pytest-django loads settings before conftest, so the test env is set there); dropped `mdit-py-plugins` (tables and strikethrough are built into markdown-it-py); added `.python-version` = 3.14; pinned `types-pyyaml`.)*
+- [x] **Step 2 – Config & logging**: `bookshelf/config.py`
   (`load_config`, `ConfigError`), `settings.py` wired to it (sessions,
   CSRF-in-session, SQLite PRAGMAs, WhiteNoise, CSP, security settings per
   §5/§10/§11.1), `bookshelf/logs.py` (JSON formatter, redaction). *Serves:*
   NFR-4, NFR-2. *Verify:* `tests/unit/test_config.py`,
-  `tests/unit/test_logging.py`.
-- [ ] **Step 3 – Data model & slugs**: `blog/models.py`, `blog/slugs.py`,
+  `tests/unit/test_logging.py`. *(done; `check --deploy` is clean, with W005/W008/W021 silenced and the reasons noted in settings)*
+- [x] **Step 3 – Data model & slugs**: `blog/models.py`, `blog/slugs.py`,
   migrations `0001_initial`, `0002_post_search_fts`, `0003_uncategorized`.
   *Serves:* FR-16/19 (constraints, system section), FR-6 (table), NFR-12.
   *Verify:* `tests/unit/test_slugs.py` (Vietnamese, CJK fallback, 80-char
   cut), `tests/integration/test_models.py` (constraints, single system
-  section, FTS5 present).
-- [ ] **Step 4 – Content pipeline**: `blog/content.py` (+ XSS corpus and
+  section, FTS5 present). *(done; also added `blog/netutil.py` (client IP) so that middleware and auth share it)*
+- [x] **Step 4 – Content pipeline**: `blog/content.py` (+ XSS corpus and
   editor round-trip fixtures in `tests/fixtures/`). *Serves:* FR-26, FR-20
-  (server side), FR-28 (conversion). *Verify:* `tests/unit/test_content.py`.
-- [ ] **Step 5 – Layout, theme, health & errors**: `templates/blog/base.html`,
+  (server side), FR-28 (conversion). *Verify:* `tests/unit/test_content.py`. *(done; editor fixture is hand-written for now and gets replaced with real output in step 13)*
+- [x] **Step 5 – Layout, theme, health & errors**: `templates/blog/base.html`,
   `errors/*.html`, `static/blog/css/site.css` (tokens §9.3), `static/blog/js/theme.js`,
   `views_public.healthz`, handler404/403/500/CSRF-failure view,
   `blog/urls.py`, `bookshelf/urls.py`, `RequestLogMiddleware`. *Serves:*
   FR-10, FR-33, FR-34, NFR-5/6. *Verify:* `tests/unit/test_contrast.py`,
-  `tests/integration/test_health.py`, `test_public.py::test_themed_404_500_no_traceback`.
-- [ ] **Step 6 – Guest reading**: `PostQuerySet.published()`,
+  `tests/integration/test_health.py`, `test_public.py::test_themed_404_500_no_traceback`. *(done; `theme.js` is a blocking external script in `<head>` (CSP-safe), so there is **no** theme flash and FA-L6 no longer applies)*
+- [x] **Step 6 – Guest reading**: `PostQuerySet.published()`,
   `context_processors.nav`, `views_public` home/post/section/tag with
   pagination, `_post_list.html`, `_pagination.html`, post/section/tag
   templates with SEO/OG meta. *Serves:* FR-1–5, FR-9. *Verify:*
-  `tests/integration/test_public.py`, `test_sections.py::test_uncategorized_hidden_when_empty`.
-- [ ] **Step 7 – Feed, sitemap, robots**: `blog/feeds.py`, `blog/sitemaps.py`,
-  robots view. *Serves:* FR-7, FR-8. *Verify:* `tests/integration/test_feeds.py`.
-- [ ] **Step 8 – Search**: `blog/search.py` (index/unindex/search, query
+  `tests/integration/test_public.py`, `test_sections.py::test_uncategorized_hidden_when_empty`. *(done)*
+- [x] **Step 7 – Feed, sitemap, robots**: `blog/feeds.py`, `blog/sitemaps.py`,
+  robots view. *Serves:* FR-7, FR-8. *Verify:* `tests/integration/test_feeds.py`. *(done; feed and sitemap wrapped in `require_safe` after the authz table test caught POST returning 200)*
+- [x] **Step 8 – Search**: `blog/search.py` (index/unindex/search, query
   neutralization), `views_public.search`, `search.html`. *Serves:* FR-6.
-  *Verify:* `tests/integration/test_search.py`.
-- [ ] **Step 9 – Auth & guard**: `blog/auth.py`, `blog/middleware.py`
+  *Verify:* `tests/integration/test_search.py`. *(done)*
+- [x] **Step 9 – Auth & guard**: `blog/auth.py`, `blog/middleware.py`
   (`AdminGuardMiddleware`), `views_admin` login/logout + a minimal
   `/admin/` placeholder page, `admin/base.html`, `admin/login.html`,
   `errors/429.html`. *Serves:* FR-11–15. *Verify:*
-  `tests/integration/test_auth.py`, `tests/integration/test_authz_table.py`.
-- [ ] **Step 10 – Admin sections**: `forms.SectionForm`, section
+  `tests/integration/test_auth.py`, `tests/integration/test_authz_table.py`. *(done; admin routes are in `blog/urls_admin.py`)*
+- [x] **Step 10 – Admin sections**: `forms.SectionForm`, section
   list/new/edit/move/delete views and templates. *Serves:* FR-16–19, FR-5.
   *Verify:* `tests/integration/test_sections.py`; authz table auto-covers
-  the new routes.
-- [ ] **Step 11 – Admin posts (server side)**: `blog/posts.py`
+  the new routes. *(done)*
+- [x] **Step 11 – Admin posts (server side)**: `blog/posts.py`
   (`save_post`, `publish`, `unpublish`, `delete_post`, `parse_tags`, tag
   pruning, search sync), `forms.PostForm`, post list/new/edit/publish/
   unpublish/delete views, templates (body as a plain textarea until step
   13), draft preview in `post_detail`. *Serves:* FR-20–25, FR-2 (preview).
-  *Verify:* `tests/integration/test_posts.py`, `tests/unit/test_tags.py`.
-- [ ] **Step 12 – Media**: `blog/media.py`, `POST /admin/media/`, cover
+  *Verify:* `tests/integration/test_posts.py`, `tests/unit/test_tags.py`. *(done; editing also deletes media that was removed from the body and is no longer referenced)*
+- [x] **Step 12 – Media**: `blog/media.py`, `POST /admin/media/`, cover
   upload/remove on `PostForm`, `sync_post_media`, cleanup on delete +
   opportunistic orphan prune, `management/commands/prune_media.py`, DEBUG
   media serving. *Serves:* FR-27, FR-23. *Verify:*
   `tests/unit/test_media.py`, `tests/integration/test_media_upload.py`,
-  `test_posts.py::test_delete_removes_post_tags_and_unshared_media`.
+  `test_posts.py::test_delete_removes_post_tags_and_unshared_media`. *(done)*
 - [ ] **Step 13 – TipTap editor**: `frontend/editor/{package.json,
   package-lock.json,src/editor.js,src/cell-align.js}` (TipTap 3.35.1,
   esbuild 0.28.2), `admin/post_form.html` integration (CSRF meta, hidden
@@ -181,16 +181,16 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   *Verify:* `npm run build` succeeds; `test_content.py::test_editor_roundtrip_fixtures`
   updated with real editor output captured from the bundle; manual review
   in the browser (e2e comes in step 17).
-- [ ] **Step 14 – Markdown import**: `blog/importer.py`
+- [x] **Step 14 – Markdown import**: `blog/importer.py`
   (`import_upload`, `ImportResult`, `ImportRejected`), import view +
   `admin/import_form.html`. *Serves:* FR-28–32. *Verify:*
-  `tests/unit/test_importer.py`, `tests/integration/test_import.py`.
-- [ ] **Step 15 – Hardening pass**: security headers test, cookie
+  `tests/unit/test_importer.py`, `tests/integration/test_import.py`. *(done)*
+- [x] **Step 15 – Hardening pass**: security headers test, cookie
   attributes (no guest cookie, no `csrftoken` cookie), trusted-proxy IP
   handling, `|safe`-only-once template test, request-size limits, and a
   review of all logging calls for redaction. *Serves:* NFR-2/3/4/9.
   *Verify:* `tests/integration/test_security_headers.py`,
-  `tests/unit/test_templates.py`; full gate.
+  `tests/unit/test_templates.py`; full gate. *(done; includes the no-inline-script/style/handler test)*
 - [ ] **Step 16 – Container image**: `Dockerfile` (editor + runtime stages,
   non-root, healthcheck), `.dockerignore`, `gunicorn.conf.py`. *Serves:*
   NFR-7/10, FR-33. *Verify:* `docker build .` succeeds;

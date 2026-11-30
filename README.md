@@ -64,7 +64,8 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pyt
 ```
 
 End-to-end tests (Playwright + axe-core) run against the real image with the
-compose stack:
+compose stack. Caddy listens on `127.0.0.1:8080`; if that port is taken, set
+`E2E_HTTP_PORT` (e.g. `export E2E_HTTP_PORT=18080`) for both commands:
 
 ```bash
 (cd deploy && docker compose --env-file .env.e2e -f docker-compose.yml -f compose.e2e.yml up -d --build --wait \

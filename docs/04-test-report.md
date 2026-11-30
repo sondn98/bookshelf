@@ -20,7 +20,7 @@
 | Layer | Command | Result |
 |---|---|---|
 | Lint | `uv run ruff check .` | All checks passed |
-| Format | `uv run ruff format --check .` | 74 files already formatted |
+| Format | `uv run ruff format --check .` | 75 files already formatted |
 | Types | `uv run mypy` (strict, django-stubs) | no issues in 66 source files |
 | Unit + integration | `uv run pytest` | **279 passed**, 0 failed, 0 skipped (27.9 s) |
 | E2E | stack: `cd deploy && E2E_HTTP_PORT=18080 docker compose --env-file .env.e2e -f docker-compose.yml -f compose.e2e.yml up -d --build --wait` + `exec -T app python manage.py migrate`; then `E2E_HTTP_PORT=18080 uv run pytest tests/e2e` | **11 passed**, 0 failed (17.0 s) |
@@ -37,8 +37,8 @@ on the dev machine. CI uses 8080 (the default).
 
 | Layer | Tooling | Count | What it covers |
 |---|---|---|---|
-| Unit | pytest | 111 | config fail-fast, logging redaction, slugs, content pipeline + XSS corpus (25 payloads), editor round-trip fixtures (captured from the real TipTap bundle), media processing, importer parsing, tags, WCAG contrast of every theme token pair, template `|safe` usage |
-| Integration | pytest-django, Django test client, real SQLite + FTS5 | 168 | every route: status codes, authz table over **all** URL patterns, auth/session/CSRF, sections, posts, uploads, import, search, feed, sitemap, security headers, cookies, health |
+| Unit | pytest | 152 | config fail-fast, logging redaction, slugs, content pipeline + XSS corpus (25 payloads), editor round-trip fixtures (captured from the real TipTap bundle), media processing, importer parsing, tags, WCAG contrast of every theme token pair, template `|safe` usage |
+| Integration | pytest-django, Django test client, real SQLite + FTS5 | 127 | every route: status codes, authz table over **all** URL patterns, auth/session/CSRF, sections, posts, uploads, import, search, feed, sitemap, security headers, cookies, health |
 | E2E | pytest-playwright (Chromium) + axe-core 4.14.1 | 11 | the real image behind Caddy via compose: compose → publish → guest reads; Markdown import; theme switch and no-JS; 360 px layout; axe in both themes on guest, admin and post pages; backup → restore round-trip |
 
 ## 4. FR → test traceability

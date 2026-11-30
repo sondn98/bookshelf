@@ -214,17 +214,17 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   `docker buildx build --platform linux/amd64,linux/arm64 .` locally
   (no push). A real run on the first `v*` tag needs your approval and your
   `DOCKERHUB_*` secrets. *(done; actionlint is clean, and a local `docker buildx build --platform linux/amd64,linux/arm64` succeeds with nothing pushed. A real run needs your approval plus the `DOCKERHUB_*` secrets and a `v*` tag.)* *(done; 11/11 e2e pass against the compose stack. Changes found along the way: **CR-1** (owner-approved) gives the backup container a read-write data mount and runs `sqlite3` as uid 10001, because WAL needs `-shm`; the backup container mounts under `/source` and starts after `app`, so it can't seed volume ownership; the slug CHECK regex dropped `(?:…)` (migration 0004) because the sqlite3 CLI's regexp can't parse it and `integrity_check` evaluates CHECKs; Caddy strips `Server`; the e2e port is configurable (`E2E_HTTP_PORT`). axe runs with `bypass_csp` in the test browser only.)*
-- [ ] **Step 20 – Docs**: `README.md` (what it is, local setup, config,
+- [x] **Step 20 – Docs**: `README.md` (what it is, local setup, config,
   admin credentials, tests, building/publishing, deploying via the runbook,
   backup/restore); ensure `deploy/RUNBOOK.md` is complete. *Verify:*
   manual review; follow the README from a fresh `git clone` into a temp
-  dir → app runs and tests pass.
-- [ ] **Step 21 – Test report (Phase 5)**: `docs/04-test-report.md`:
+  dir → app runs and tests pass. *(done; I followed the README in a fresh clone: `uv sync`, `.env` from the example, `migrate`, `runserver`; pages respond and the full gate passes there. Added a note on the e2e port.)*
+- [x] **Step 21 – Test report (Phase 5)**: `docs/04-test-report.md`:
   commands run, results, the FR → test traceability matrix with pass/fail,
   known gaps (e.g. R2 upload and real CI runs pending approval). *Verify:*
   every FR-1…FR-35 row has ≥ 1 passing test, or is listed as a gap with a
-  reason.
-- [ ] **Step 22 – Verify**: full gate — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest tests/unit tests/integration`, plus `uv run pytest tests/e2e` against the compose stack.
+  reason. *(done; `docs/04-test-report.md`, built from JUnit results: 290/290 pass, all FR-1…35 covered, 8 known gaps listed. While writing it I found the a11y test silently skipped the post page on a fresh stack; fixed, so it now publishes and checks a post.)*
+- [x] **Step 22 – Verify**: full gate — `uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run pytest tests/unit tests/integration`, plus `uv run pytest tests/e2e` against the compose stack. *(done; ruff, format and mypy clean; 279 unit/integration and 11 e2e pass locally; GitHub CI green on `c1938a7` (checks 0:35, e2e 1:50).)*
 
 No step is blocked: every planning question is answered.
 

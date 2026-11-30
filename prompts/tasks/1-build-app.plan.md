@@ -208,12 +208,12 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   `e2e` jobs, caches, artifacts, timeouts). *Serves:* Phase 6 CI.
   *Verify:* manual review + `docker run rhysd/actionlint` locally. A real
   run happens on the first push, which **needs your approval**. *(done; actionlint is clean. e2e jobs bring up the compose stack, then run `migrate`, then pytest. It has **not run on GitHub yet**, since that needs your approval to push.)*
-- [ ] **Step 19 – Release workflow**: `.github/workflows/release.yml`
+- [x] **Step 19 – Release workflow**: `.github/workflows/release.yml`
   (reuses CI, QEMU + buildx, Docker Hub login from secrets, metadata
   tags). *Serves:* Phase 6 CD (publish only). *Verify:* actionlint +
   `docker buildx build --platform linux/amd64,linux/arm64 .` locally
   (no push). A real run on the first `v*` tag needs your approval and your
-  `DOCKERHUB_*` secrets.
+  `DOCKERHUB_*` secrets. *(done; actionlint is clean, and a local `docker buildx build --platform linux/amd64,linux/arm64` succeeds with nothing pushed. A real run needs your approval plus the `DOCKERHUB_*` secrets and a `v*` tag.)*
 - [ ] **Step 20 – Docs**: `README.md` (what it is, local setup, config,
   admin credentials, tests, building/publishing, deploying via the runbook,
   backup/restore); ensure `deploy/RUNBOOK.md` is complete. *Verify:*

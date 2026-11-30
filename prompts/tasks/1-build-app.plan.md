@@ -204,10 +204,10 @@ Q3.3 B + Q3.4 A: pytest, pytest-django, pytest-playwright, axe-core
   deploy/docker-compose.yml -f deploy/compose.e2e.yml up -d` then
   `uv run pytest tests/e2e` green (backup test against a **local** restic
   repo only; no R2).
-- [ ] **Step 18 – CI workflow**: `.github/workflows/ci.yml` (`checks` +
+- [x] **Step 18 – CI workflow**: `.github/workflows/ci.yml` (`checks` +
   `e2e` jobs, caches, artifacts, timeouts). *Serves:* Phase 6 CI.
   *Verify:* manual review + `docker run rhysd/actionlint` locally. A real
-  run happens on the first push, which **needs your approval**.
+  run happens on the first push, which **needs your approval**. *(done; actionlint is clean. e2e jobs bring up the compose stack, then run `migrate`, then pytest. It has **not run on GitHub yet**, since that needs your approval to push.)*
 - [ ] **Step 19 – Release workflow**: `.github/workflows/release.yml`
   (reuses CI, QEMU + buildx, Docker Hub login from secrets, metadata
   tags). *Serves:* Phase 6 CD (publish only). *Verify:* actionlint +

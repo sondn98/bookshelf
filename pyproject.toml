@@ -29,7 +29,7 @@ dev = [
 [tool.ruff]
 line-length = 120
 target-version = "py313"
-extend-exclude = ["blog/migrations", "frontend"]
+extend-exclude = ["blog/migrations", "frontend", "prompts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "DJ", "RUF", "SIM", "C4", "PT"]
